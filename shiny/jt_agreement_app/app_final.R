@@ -55,6 +55,28 @@ ACTIVE_SURVEY <- "joshuatree_survey_recent"
 PLOT_ORDER_PATH <- here("output", "collect_earth", paste0("placemark_", ACTIVE_SURVEY, ".csv"))
 SURVEY_CEP_PATH <- here("output", "collect_earth", paste0(ACTIVE_SURVEY, ".cep"))
 
+# Fire severity ----
+# Per-site dNBR / RBR from scripts/15_fire_severity_gee.py (on main). Joined
+# to plots by id; plots without a value are left off the Severity tab.
+SEVERITY_PATH <- here("output", "fire_severity", "site_severity.csv")
+
+read_severity <- function(path) {
+  if (!file.exists(path)) return(NULL)
+  sev <- read.csv(path, stringsAsFactors = FALSE)
+  if (!"rdnbr" %in% names(sev)) sev$rdnbr <- NA_real_  # older runs had no RdNBR
+  select(sev, id = site_id, sensor, dnbr, rdnbr, rbr)
+}
+
+# Whole-fire severity, same script: every pixel in the perimeter, binned.
+# Long rows: fire_label, sensor, metric, value (bin middle), w (pixels).
+HIST_PATH <- here("output", "fire_severity", "fire_severity_histogram.csv")
+
+read_hist <- function(path) {
+  if (!file.exists(path)) return(NULL)
+  read.csv(path, stringsAsFactors = FALSE) %>%
+    transmute(fire_label, sensor, metric, value = bin_mid, w = n_pixels)
+}
+
 # Low confidence ----
 # A plot is flagged when at least this many observers marked low confidence
 # for the same count (pre- or post-fire).
@@ -899,7 +921,9 @@ ui <- page_navbar(
           textOutput("ticked_count", inline = TRUE),
           actionLink("clear_ticks", "Clear ticks"),
           downloadButton("dl_ticked", "Download ticked (CSV)", class = "btn-sm"),
-          downloadButton("dl_all", "Download all plots (CSV)", class = "btn-sm")),
+          downloadButton("dl_all", "Download all plots (CSV)", class = "btn-sm"),
+          downloadButton("dl_reads", "Download observer counts (CSV)",
+                         class = "btn-sm")),
       DTOutput("plot_table", fill = FALSE)
     )
   ),
@@ -916,6 +940,43 @@ ui <- page_navbar(
                "Hover over a point for the plot, observer and value. Use the",
                "Fires filter in the sidebar to show fewer fires."),
       girafeOutput("counts_plot", width = "100%", height = NULL)
+    )
+  ),
+  nav_panel(
+    "Severity",
+    card(
+      card_header("Final counts vs. fire severity (progress)"),
+      helpText("One point per Accepted Inside plot, against the satellite burn",
+               "severity at that plot. Grey bars run from the lowest to the",
+               "highest value among the observers who agree: all 3 if all agree,",
+               "otherwise the 2 in the closest agreeing pair (the outlier left",
+               "out). For mortality, each observer's own (pre - post) / pre is",
+               "used. No bar = those observers gave the same value, or only one",
+               "agreed on both pre and post. Hover over a point for the plot.",
+               "For post-fire counts,",
+               "the black curve is a Poisson fit with its 95% band (all fires",
+               "together; not drawn per fire)."),
+      div(class = "d-flex flex-wrap gap-4",
+          radioButtons("sev_metric", "Severity", inline = TRUE,
+                       choices = c("RBR" = "rbr", "dNBR" = "dnbr")),
+          radioButtons("sev_sensor", "Sensor", inline = TRUE,
+                       choices = c("Sentinel-2", "Landsat")),
+          radioButtons("sev_y", "Plot against", inline = TRUE,
+                       choices = c("Mortality %" = "mortality",
+                                   "Post-fire count" = "post",
+                                   "Pre-fire count" = "pre")),
+          checkboxInput("sev_by_fire", "One panel per fire", value = FALSE)),
+      uiOutput("sev_note"),
+      girafeOutput("sev_plot", width = "100%", height = NULL)
+    ),
+    card(
+      card_header("Do the plots cover each fire's range of severity?"),
+      helpText("Grey: severity of every pixel inside the fire perimeter (including",
+               "areas without Joshua trees). Dots: the",
+               "fire's Inside plots, filled once Accepted. On the right: the",
+               "share of the fire burned hotter than its hottest plot. Uses the",
+               "Severity and Sensor chosen above."),
+      girafeOutput("sev_coverage", width = "100%", height = NULL)
     )
   )
 )
@@ -1300,6 +1361,48 @@ server <- function(input, output, session) {
     content = function(file) plots_csv(status(), file)
   )
 
+  # Every observer's own entry: one row per observer x plot (the version
+  # used in the comparison), with the plot's status and how the app decided
+  # it, for trying other consensus methods outside the app
+  output$dl_reads <- downloadHandler(
+    filename = function() paste0("jt_observer_counts_", Sys.Date(), ".csv"),
+    content = function(file) {
+      in_list <- function(obs, lst) {
+        mapply(function(o, l) o %in% strsplit(l, ";", fixed = TRUE)[[1]],
+               obs, coalesce(lst, ""), USE.NAMES = FALSE)
+      }
+      st <- status() %>%
+        select(id, status, n_obs, issues, notes, field_pre, field_post,
+               out_pre, out_post, res_by, res_pre, res_post,
+               cons_pre, cons_post, cons_mortality)
+      reads() %>%
+        left_join(plot_order(), by = "id") %>%
+        left_join(st, by = "id") %>%
+        arrange(plot_number, id, observer) %>%
+        transmute(ce_number = plot_number, plot_id = id, fire = fire_name,
+                  fire_year, location = plot_location,
+                  status = as.character(status), n_observers_saved = n_obs,
+                  issues, notes,
+                  # This observer's entry
+                  observer, jt_pre_fire, jt_post_fire,
+                  mortality_pct = round(mortality, 1),
+                  pre_veg, post_veg, pre_confidence, post_confidence,
+                  unsuitable, completed,
+                  pre_outlier = in_list(observer, out_pre),
+                  post_outlier = in_list(observer, out_post),
+                  # What the app decided for the plot
+                  majority_pre = field_pre, majority_post = field_post,
+                  resolved_by = res_by, resolved_pre = res_pre,
+                  resolved_post = res_post,
+                  final_pre = cons_pre, final_post = cons_post,
+                  final_mortality_pct = round(cons_mortality, 1),
+                  # Provenance
+                  saved_date, actively_saved, n_versions, source_file, comments,
+                  longitude = location_x, latitude = location_y) %>%
+        write.csv(file, row.names = FALSE, na = "")
+    }
+  )
+
   # Counts by fire ----
   # Every plot in the survey's plot list (or, without one, every plot in
   # the exports) x every observer x pre/post, with the count if saved
@@ -1374,7 +1477,214 @@ server <- function(input, output, session) {
                           opts_tooltip(css = paste("background:#1F2622;color:#fff;",
                                                    "padding:4px 8px;border-radius:4px;",
                                                    "font-size:12px;")),
-                          opts_toolbar(saveaspng = TRUE)))
+                          opts_selection(type = "none"),
+                          opts_toolbar(saveaspng = TRUE,
+                                       hidden = c("lasso_select", "lasso_deselect"))))
+  })
+
+  # Severity ----
+  # Fixed for now (were options): Accepted Inside plots only; bars = min-max
+  # of the agreeing observers
+  SEV_STATUS <- "Accepted"
+  SEV_LOCATION <- "Inside"
+  severity <- reactiveFileReader(60000, session, SEVERITY_PATH, read_severity)
+
+  # Spread of the observers' own values per plot (counted, not unsuitable):
+  # each observer's pre, post and mortality, leaving out the outlier (the
+  # count outside the closest agreeing pair). For mortality an observer is
+  # left out if they were the outlier on pre or post.
+  observer_spread <- reactive({
+    is_out <- function(obs, lst) {
+      mapply(function(o, l) o %in% strsplit(l, ";", fixed = TRUE)[[1]],
+             obs, coalesce(lst, ""), USE.NAMES = FALSE)
+    }
+    reads() %>%
+      filter(completed, !unsuitable) %>%
+      left_join(select(status(), id, out_pre, out_post), by = "id") %>%
+      mutate(pre_out = is_out(observer, out_pre), post_out = is_out(observer, out_post)) %>%
+      transmute(id, observer,
+                pre = if_else(pre_out, NA_real_, jt_pre_fire),
+                post = if_else(post_out, NA_real_, jt_post_fire),
+                mortality = if_else(pre_out | post_out, NA_real_, mortality)) %>%
+      tidyr::pivot_longer(c(pre, post, mortality), names_to = "var", values_to = "v") %>%
+      filter(!is.na(v)) %>%
+      group_by(id, var) %>%
+      summarise(n = n(), mean = mean(v), sd = if (n() > 1) sd(v) else NA_real_,
+                min = min(v), max = max(v),
+                values = paste(round(v), collapse = " / "), .groups = "drop")
+  })
+
+  sev_data <- reactive({
+    sev <- severity()
+    validate(need(!is.null(sev), paste("Severity file not found:", SEVERITY_PATH)))
+    yvar <- c(mortality = "cons_mortality", post = "cons_post", pre = "cons_pre")[[input$sev_y]]
+    spread <- filter(observer_spread(), var == input$sev_y) %>% select(-var)
+    unit <- if (input$sev_y == "mortality") "%" else ""
+    status() %>%
+      filter(plot_location %in% SEV_LOCATION,
+             as.character(status) %in% SEV_STATUS) %>%
+      mutate(y = .data[[yvar]]) %>%
+      filter(!is.na(y)) %>%
+      inner_join(filter(sev, sensor == input$sev_sensor), by = "id") %>%
+      mutate(x = .data[[input$sev_metric]]) %>%
+      filter(!is.na(x)) %>%
+      left_join(spread, by = "id") %>%
+      mutate(point = paste(plot_location, status),
+             ymin = min, ymax = max,
+             tooltip = sprintf(paste0("%s\n%s, %s\n%s %.3f\npre %s, post %s, mortality %s",
+                                      "\nagreeing observers (%s): %s\nmean %s%s ± %s (SD)"),
+                               id, plot_location, status, toupper(input$sev_metric), x,
+                               fmt_count(cons_pre), fmt_count(cons_post),
+                               ifelse(is.na(cons_mortality), "–",
+                                      paste0(round(cons_mortality), "%")),
+                               coalesce(as.character(n), "0"), coalesce(values, "–"),
+                               round(mean, 1), unit,
+                               ifelse(is.na(sd), "–", round(sd, 1))))
+  })
+
+  # Fires with plots to show but no values from the chosen sensor (e.g. no
+  # Sentinel-2 before 2015, so quail_2012 only has Landsat)
+  output$sev_note <- renderUI({
+    sev <- severity()
+    req(sev)
+    shown <- status() %>%
+      filter(plot_location %in% SEV_LOCATION, as.character(status) %in% SEV_STATUS)
+    missing <- shown %>%
+      filter(!id %in% sev$id[sev$sensor == input$sev_sensor]) %>%
+      count(fire_name)
+    if (nrow(missing) == 0) return(NULL)
+    helpText(tags$em(sprintf("Not shown (no %s values): %s.", input$sev_sensor,
+                             paste0(str_to_title(missing$fire_name), " (", missing$n,
+                                    " plot", ifelse(missing$n == 1, "", "s"), ")",
+                                    collapse = ", "))))
+  })
+
+  fire_hist <- reactiveFileReader(60000, session, HIST_PATH, read_hist)
+
+  output$sev_coverage <- renderGirafe({
+    sev <- severity()
+    px <- fire_hist()
+    validate(need(!is.null(sev) && !is.null(px),
+                  paste("Severity files not found in", dirname(HIST_PATH))))
+    metric <- input$sev_metric
+    fire_of <- function(id) sub("_(inside|outside)_.*$", "", id)
+    st <- status() %>% select(id, fire_name, status)
+    # every Inside plot with a severity value, in the fires the app has data for
+    plots <- sev %>%
+      filter(sensor == input$sev_sensor, str_detect(id, "_inside_")) %>%
+      mutate(fire_label = fire_of(id), value = .data[[metric]]) %>%
+      filter(fire_label %in% fire_of(st$id)) %>%
+      left_join(st, by = "id") %>%
+      group_by(fire_label) %>%
+      mutate(fire_name = first(na.omit(fire_name))) %>%
+      ungroup() %>%
+      mutate(accepted = coalesce(as.character(status) == "Accepted", FALSE),
+             status = coalesce(as.character(status), "Not opened"),
+             tooltip = sprintf("%s\n%s\n%s %.3f", id, status, toupper(metric), value))
+    validate(need(nrow(plots) > 0, paste("No plots with", input$sev_sensor, "values.")))
+    whole <- px %>%
+      filter(sensor == input$sev_sensor, metric == !!metric,
+             fire_label %in% plots$fire_label) %>%
+      left_join(distinct(plots, fire_label, fire_name), by = "fire_label")
+    above <- whole %>%
+      left_join(plots %>% group_by(fire_label) %>% summarise(hi = max(value)),
+                by = "fire_label") %>%
+      group_by(fire_name) %>%
+      summarise(pct = sum(w[value > hi]) / sum(w), .groups = "drop") %>%
+      mutate(label = sprintf("%.0f%%", 100 * pct))
+    # fires ordered by their median severity
+    lv <- whole %>% group_by(fire_name) %>% arrange(value, .by_group = TRUE) %>%
+      summarise(m = value[which(cumsum(w) >= sum(w) / 2)[1]]) %>%
+      arrange(m) %>% pull(fire_name)
+    whole$fire_name <- factor(whole$fire_name, levels = lv)
+    plots$fire_name <- factor(plots$fire_name, levels = lv)
+    above$fire_name <- factor(above$fire_name, levels = lv)
+    x_max <- max(c(whole$value, plots$value), na.rm = TRUE)
+
+    p <- ggplot(whole, aes(x = value, y = fire_name)) +
+      geom_violin(aes(weight = w), fill = "#DDDAD2", color = NA, scale = "width",
+                  width = 0.95) +
+      geom_point_interactive(data = plots,
+                             aes(fill = accepted, tooltip = tooltip, data_id = id),
+                             shape = 21, size = 2, color = "black", alpha = 0.85,
+                             position = position_jitter(height = 0.15, width = 0, seed = 1)) +
+      geom_text(data = above, aes(x = x_max * 1.08, label = label), size = 3.2,
+                hjust = 0, color = "#55534d") +
+      scale_fill_manual(values = c(`TRUE` = "#A3452F", `FALSE` = "white"),
+                        labels = c(`TRUE` = "Accepted", `FALSE` = "Not yet Accepted"),
+                        name = NULL) +
+      scale_x_continuous(expand = expansion(mult = c(0.02, 0.12))) +
+      coord_cartesian(clip = "off") +
+      labs(x = paste0(toupper(metric), " (", input$sev_sensor, ")"), y = NULL) +
+      theme_bw(base_size = 11) +
+      theme(panel.grid.minor = element_blank(), legend.position = "top")
+    # weighted violins warn that quantiles aren't implemented; none are drawn
+    suppressWarnings(girafe(ggobj = p, width_svg = 12, height_svg = 1 + 0.36 * length(lv),
+           options = list(opts_hover(css = "stroke-width:2px;"),
+                          opts_tooltip(css = paste("background:#1F2622;color:#fff;",
+                                                   "padding:4px 8px;border-radius:4px;",
+                                                   "font-size:12px;white-space:pre;")),
+                          opts_selection(type = "none"),
+                          opts_toolbar(saveaspng = TRUE,
+                                       hidden = c("lasso_select", "lasso_deselect")))))
+  })
+
+  output$sev_plot <- renderGirafe({
+    d <- sev_data()
+    validate(need(nrow(d) > 0, if (identical(SEV_LOCATION, "Outside") &&
+                                     input$sev_y == "mortality")
+      "Mortality only exists for Inside plots; plot Outside plots against a count instead."
+      else "No plots with both a final count and a severity value."))
+    y_lab <- c(mortality = "Mortality (%)", post = "Post-fire Joshua trees",
+               pre = "Pre-fire Joshua trees")[[input$sev_y]]
+    p <- ggplot(d, aes(x = x, y = y)) +
+      geom_errorbar(aes(ymin = ymin, ymax = ymax), width = 0, color = "#8f8d86",
+                    linewidth = 0.4, na.rm = TRUE) +
+      geom_point_interactive(aes(fill = fire_name, shape = point, tooltip = tooltip,
+                                 data_id = id),
+                             size = 2.8, color = "black", alpha = 0.85) +
+      # Circle/triangle = Inside Accepted/Resolved; square/diamond = Outside
+      scale_shape_manual(values = c("Inside Accepted" = 21, "Inside Resolved" = 24,
+                                    "Outside Accepted" = 22, "Outside Resolved" = 23)) +
+      scico::scale_fill_scico_d(palette = "batlow") +
+      guides(fill = guide_legend(override.aes = list(shape = 21))) +
+      labs(x = paste(toupper(input$sev_metric), "(", input$sev_sensor, ")"),
+           y = y_lab, fill = "Fire", shape = NULL) +
+      guides(shape = "none") +  # only Accepted Inside plots are shown
+      theme_bw(base_size = 11) +
+      theme(panel.grid.minor = element_blank(),
+            strip.background = element_rect(fill = "#F1F0EC", color = NA))
+    # Post-fire counts only: a Poisson fit (counts can't go below 0, and it
+    # bends toward 0 at high severity) with its 95% band
+    if (input$sev_y == "post" && !isTRUE(input$sev_by_fire)) {
+      p <- p + geom_smooth(method = "glm", method.args = list(family = poisson),
+                           formula = y ~ x, color = "#1F2622", linewidth = 0.6,
+                           fill = "#DDDAD2", alpha = 0.5)
+      # draw it under the points
+      p$layers <- c(p$layers[length(p$layers)], p$layers[-length(p$layers)])
+    }
+    # The plot fills the card's width; height = width x height/width_svg,
+    # so a wide, short shape keeps it on screen with the controls
+    width <- 10
+    height <- 4
+    if (isTRUE(input$sev_by_fire)) {
+      # Same axes in every panel so fires can be compared; no legend needed
+      # since each panel is one fire
+      p <- p + facet_wrap(vars(fire_name), ncol = 4) +
+        guides(fill = "none")
+      # 4 short, wide panels per row so the whole grid fits on screen
+      width <- 12
+      height <- 0.8 + 1.7 * ceiling(n_distinct(d$fire_name) / 4)
+    }
+    girafe(ggobj = p, width_svg = width, height_svg = height,
+           options = list(opts_hover(css = "stroke-width:2px;"),
+                          opts_hover_inv(css = "opacity:0.35;"),
+                          opts_tooltip(css = paste("background:#1F2622;color:#fff;",
+                                                   "padding:4px 8px;border-radius:4px;",
+                                                   "font-size:12px;white-space:pre;")),
+                          opts_selection(type = "none"),
+                          opts_toolbar(saveaspng = TRUE,
+                                       hidden = c("lasso_select", "lasso_deselect"))))
   })
 
   # Sidebar ----

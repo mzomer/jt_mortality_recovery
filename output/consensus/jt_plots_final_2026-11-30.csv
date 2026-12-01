@@ -1,0 +1,250 @@
+"plot_id","fire","fire_year","location","status","pre_fire","post_fire","mortality_pct"
+"boulevard_2023_inside_01","BOULEVARD",2023,"Inside","Accepted",14,3,78.6
+"boulevard_2023_outside_01","BOULEVARD",2023,"Outside","Accepted",19,19,
+"cahuila_2017_inside_01","CAHUILA",2017,"Inside","In progress",,,
+"cahuila_2017_inside_02","CAHUILA",2017,"Inside","Accepted",3,3,0
+"cahuila_2017_inside_03","CAHUILA",2017,"Inside","Accepted",2,2,0
+"cahuila_2017_inside_04","CAHUILA",2017,"Inside","Accepted",3,0,100
+"cahuila_2017_inside_05","CAHUILA",2017,"Inside","In progress",,,
+"cahuila_2017_inside_06","CAHUILA",2017,"Inside","Accepted",3,1,66.7
+"cahuila_2017_inside_07","CAHUILA",2017,"Inside","Accepted",5,3,40
+"cahuila_2017_inside_08","CAHUILA",2017,"Inside","Accepted",7,3,57.1
+"cahuila_2017_outside_01","CAHUILA",2017,"Outside","In progress",,,
+"cahuila_2017_outside_02","CAHUILA",2017,"Outside","Excluded",,,
+"cahuila_2017_outside_03","CAHUILA",2017,"Outside","Team review",,,
+"cahuila_2017_outside_04","CAHUILA",2017,"Outside","Excluded",,,
+"cal_2024_inside_01","CAL",2024,"Inside","In progress",,,
+"cal_2024_inside_02","CAL",2024,"Inside","In progress",,,
+"coles_flat_2020_inside_01","COLES FLAT",2020,"Inside","In progress",,,
+"coles_flat_2020_inside_02","COLES FLAT",2020,"Inside","In progress",,,
+"coles_flat_2020_inside_03","COLES FLAT",2020,"Inside","In progress",,,
+"coles_flat_2020_inside_04","COLES FLAT",2020,"Inside","In progress",,,
+"coles_flat_2020_inside_05","COLES FLAT",2020,"Inside","In progress",,,
+"coles_flat_2020_inside_06","COLES FLAT",2020,"Inside","In progress",,,
+"coles_flat_2020_inside_07","COLES FLAT",2020,"Inside","In progress",,,
+"coles_flat_2020_inside_08","COLES FLAT",2020,"Inside","In progress",,,
+"coles_flat_2020_inside_09","COLES FLAT",2020,"Inside","In progress",,,
+"coles_flat_2020_inside_10","COLES FLAT",2020,"Inside","In progress",,,
+"coles_flat_2020_inside_11","COLES FLAT",2020,"Inside","In progress",,,
+"coles_flat_2020_inside_12","COLES FLAT",2020,"Inside","In progress",,,
+"coles_flat_2020_inside_13","COLES FLAT",2020,"Inside","In progress",,,
+"coles_flat_2020_inside_14","COLES FLAT",2020,"Inside","In progress",,,
+"coles_flat_2020_inside_15","COLES FLAT",2020,"Inside","In progress",,,
+"coles_flat_2020_inside_16","COLES FLAT",2020,"Inside","In progress",,,
+"coles_flat_2020_inside_17","COLES FLAT",2020,"Inside","In progress",,,
+"coles_flat_2020_outside_01","COLES FLAT",2020,"Outside","In progress",,,
+"coles_flat_2020_outside_02","COLES FLAT",2020,"Outside","In progress",,,
+"coles_flat_2020_outside_03","COLES FLAT",2020,"Outside","In progress",,,
+"coles_flat_2020_outside_04","COLES FLAT",2020,"Outside","In progress",,,
+"coles_flat_2020_outside_05","COLES FLAT",2020,"Outside","In progress",,,
+"dome_2020_inside_01","DOME",2020,"Inside","In progress",,,
+"dome_2020_inside_02","DOME",2020,"Inside","Accepted",25,1,96
+"dome_2020_inside_03","DOME",2020,"Inside","Accepted",16,0,100
+"dome_2020_inside_04","DOME",2020,"Inside","Accepted",14,8,42.9
+"dome_2020_inside_05","DOME",2020,"Inside","Accepted",18,0,100
+"dome_2020_inside_06","DOME",2020,"Inside","In progress",,,
+"dome_2020_inside_07","DOME",2020,"Inside","Team review",,,
+"dome_2020_inside_08","DOME",2020,"Inside","Accepted",17,0,100
+"dome_2020_inside_09","DOME",2020,"Inside","Accepted",26,0,100
+"dome_2020_inside_10","DOME",2020,"Inside","Accepted",32,1,96.9
+"dome_2020_inside_11","DOME",2020,"Inside","Accepted",23,0,100
+"dome_2020_inside_12","DOME",2020,"Inside","Accepted",25,4,84
+"dome_2020_inside_13","DOME",2020,"Inside","Accepted",14,0,100
+"dome_2020_inside_14","DOME",2020,"Inside","Excluded",,,
+"dome_2020_inside_15","DOME",2020,"Inside","Accepted",13,0,100
+"dome_2020_outside_01","DOME",2020,"Outside","In progress",,,
+"dome_2020_outside_02","DOME",2020,"Outside","Team review",,,
+"dome_2020_outside_03","DOME",2020,"Outside","Accepted",15,15,
+"dome_2020_outside_04","DOME",2020,"Outside","Accepted",16,10,
+"dome_2020_outside_05","DOME",2020,"Outside","Accepted",35,35,
+"elk_trail_2022_inside_01","ELK TRAIL",2022,"Inside","Team review",,,
+"elk_trail_2022_inside_02","ELK TRAIL",2022,"Inside","Accepted",17,0,100
+"elk_trail_2022_inside_03","ELK TRAIL",2022,"Inside","Accepted",17,1,94.1
+"elk_trail_2022_inside_04","ELK TRAIL",2022,"Inside","Accepted",25,0,100
+"elk_trail_2022_inside_05","ELK TRAIL",2022,"Inside","Accepted",13,2,84.6
+"elk_trail_2022_inside_06","ELK TRAIL",2022,"Inside","Accepted",18,3,83.3
+"elk_trail_2022_inside_07","ELK TRAIL",2022,"Inside","Accepted",12,0,100
+"elk_trail_2022_inside_08","ELK TRAIL",2022,"Inside","Accepted",22,0,100
+"elk_trail_2022_inside_09","ELK TRAIL",2022,"Inside","Accepted",17,2,88.2
+"elk_trail_2022_inside_10","ELK TRAIL",2022,"Inside","Accepted",15,1,93.3
+"elk_trail_2022_inside_11","ELK TRAIL",2022,"Inside","Accepted",6,0,100
+"elk_trail_2022_inside_12","ELK TRAIL",2022,"Inside","Accepted",19,3,84.2
+"elk_trail_2022_inside_13","ELK TRAIL",2022,"Inside","Accepted",19,0,100
+"elk_trail_2022_inside_14","ELK TRAIL",2022,"Inside","Accepted",9,1,88.9
+"elk_trail_2022_inside_15","ELK TRAIL",2022,"Inside","Accepted",18,0,100
+"elk_trail_2022_outside_01","ELK TRAIL",2022,"Outside","Accepted",4,4,
+"elk_trail_2022_outside_02","ELK TRAIL",2022,"Outside","Accepted",11,11,
+"elk_trail_2022_outside_03","ELK TRAIL",2022,"Outside","Accepted",19,12,
+"elk_trail_2022_outside_04","ELK TRAIL",2022,"Outside","Accepted",3,3,
+"geology_2023_inside_01","GEOLOGY",2023,"Inside","Team review",,,
+"geology_2023_inside_02","GEOLOGY",2023,"Inside","Incomplete",,,
+"geology_2023_inside_03","GEOLOGY",2023,"Inside","Excluded",,,
+"geology_2023_inside_04","GEOLOGY",2023,"Inside","Excluded",,,
+"geology_2023_inside_05","GEOLOGY",2023,"Inside","Accepted",5,2,60
+"geology_2023_inside_06","GEOLOGY",2023,"Inside","Accepted",4,2,50
+"geology_2023_inside_07","GEOLOGY",2023,"Inside","Excluded",,,
+"geology_2023_inside_08","GEOLOGY",2023,"Inside","Accepted",6,0,100
+"geology_2023_inside_09","GEOLOGY",2023,"Inside","Accepted",5,1,80
+"geology_2023_inside_10","GEOLOGY",2023,"Inside","Accepted",2,1,50
+"geology_2023_inside_11","GEOLOGY",2023,"Inside","Accepted",5,5,0
+"geology_2023_inside_12","GEOLOGY",2023,"Inside","Accepted",8,1,87.5
+"geology_2023_inside_13","GEOLOGY",2023,"Inside","Accepted",8,3,62.5
+"geology_2023_inside_14","GEOLOGY",2023,"Inside","Team review",,,
+"geology_2023_inside_15","GEOLOGY",2023,"Inside","Accepted",6,1,83.3
+"geology_2023_outside_01","GEOLOGY",2023,"Outside","Team review",,,
+"geology_2023_outside_02","GEOLOGY",2023,"Outside","Team review",,,
+"geology_2023_outside_03","GEOLOGY",2023,"Outside","Excluded",,,
+"geology_2023_outside_04","GEOLOGY",2023,"Outside","Excluded",,,
+"geology_2023_outside_05","GEOLOGY",2023,"Outside","Accepted",6,5,
+"ivanpah_2020_inside_01","IVANPAH",2020,"Inside","In progress",,,
+"ivanpah_2020_inside_02","IVANPAH",2020,"Inside","Accepted",9,8,11.1
+"ivanpah_2020_inside_03","IVANPAH",2020,"Inside","Team review",,,
+"ivanpah_2020_inside_04","IVANPAH",2020,"Inside","In progress",,,
+"ivanpah_2020_inside_05","IVANPAH",2020,"Inside","In progress",,,
+"ivanpah_2020_inside_06","IVANPAH",2020,"Inside","In progress",,,
+"ivanpah_2020_inside_07","IVANPAH",2020,"Inside","Team review",,,
+"ivanpah_2020_inside_08","IVANPAH",2020,"Inside","Accepted",14,2,85.7
+"ivanpah_2020_inside_09","IVANPAH",2020,"Inside","Team review",,,
+"ivanpah_2020_inside_10","IVANPAH",2020,"Inside","Accepted",15,1,93.3
+"ivanpah_2020_inside_11","IVANPAH",2020,"Inside","Accepted",5,5,0
+"ivanpah_2020_inside_12","IVANPAH",2020,"Inside","Accepted",14,0,100
+"ivanpah_2020_inside_13","IVANPAH",2020,"Inside","Accepted",11,0,100
+"ivanpah_2020_inside_14","IVANPAH",2020,"Inside","Accepted",24,23,4.2
+"ivanpah_2020_inside_15","IVANPAH",2020,"Inside","Accepted",15,5,66.7
+"ivanpah_2020_outside_01","IVANPAH",2020,"Outside","In progress",,,
+"ivanpah_2020_outside_02","IVANPAH",2020,"Outside","Accepted",11,10,
+"ivanpah_2020_outside_03","IVANPAH",2020,"Outside","Team review",,,
+"ivanpah_2020_outside_04","IVANPAH",2020,"Outside","In progress",,,
+"ivanpah_2020_outside_05","IVANPAH",2020,"Outside","In progress",,,
+"johnson_2024_inside_01","JOHNSON",2024,"Inside","Team review",,,
+"johnson_2024_inside_02","JOHNSON",2024,"Inside","Accepted",4,0,100
+"johnson_2024_inside_03","JOHNSON",2024,"Inside","Team review",,,
+"johnson_2024_inside_04","JOHNSON",2024,"Inside","Team review",,,
+"johnson_2024_inside_05","JOHNSON",2024,"Inside","Accepted",6,6,0
+"johnson_2024_inside_06","JOHNSON",2024,"Inside","Team review",,,
+"johnson_2024_inside_07","JOHNSON",2024,"Inside","In progress",,,
+"johnson_2024_inside_08","JOHNSON",2024,"Inside","In progress",,,
+"johnson_2024_inside_09","JOHNSON",2024,"Inside","In progress",,,
+"johnson_2024_outside_01","JOHNSON",2024,"Outside","Accepted",9,7,
+"johnson_2024_outside_02","JOHNSON",2024,"Outside","Team review",,,
+"johnson_2024_outside_03","JOHNSON",2024,"Outside","Team review",,,
+"johnson_2024_outside_04","JOHNSON",2024,"Outside","Team review",,,
+"mojave_2021_inside_01","MOJAVE",2021,"Inside","In progress",,,
+"mojave_2021_inside_02","MOJAVE",2021,"Inside","Accepted",9,3,66.7
+"mojave_2021_inside_03","MOJAVE",2021,"Inside","Accepted",7,1,85.7
+"mojave_2021_inside_04","MOJAVE",2021,"Inside","Accepted",1,0,100
+"mojave_2021_inside_05","MOJAVE",2021,"Inside","Accepted",6,4,33.3
+"mojave_2021_inside_06","MOJAVE",2021,"Inside","In progress",,,
+"mojave_2021_inside_07","MOJAVE",2021,"Inside","Accepted",7,8,-14.3
+"mojave_2021_inside_08","MOJAVE",2021,"Inside","Accepted",18,0,100
+"mojave_2021_inside_09","MOJAVE",2021,"Inside","Team review",,,
+"mojave_2021_inside_10","MOJAVE",2021,"Inside","Accepted",10,9,10
+"mojave_2021_inside_11","MOJAVE",2021,"Inside","Team review",,,
+"mojave_2021_inside_12","MOJAVE",2021,"Inside","Accepted",6,2,66.7
+"mojave_2021_inside_13","MOJAVE",2021,"Inside","Accepted",4,0,100
+"mojave_2021_inside_14","MOJAVE",2021,"Inside","Accepted",6,4,33.3
+"mojave_2021_inside_15","MOJAVE",2021,"Inside","Accepted",12,0,100
+"mojave_2021_outside_01","MOJAVE",2021,"Outside","In progress",,,
+"mojave_2021_outside_02","MOJAVE",2021,"Outside","Accepted",13,13,
+"mojave_2021_outside_03","MOJAVE",2021,"Outside","Accepted",4,4,
+"mojave_2021_outside_04","MOJAVE",2021,"Outside","Accepted",2,2,
+"mojave_2021_outside_05","MOJAVE",2021,"Outside","Accepted",8,8,
+"nadeau_2020_inside_01","NADEAU",2020,"Inside","In progress",,,
+"nadeau_2020_inside_02","NADEAU",2020,"Inside","Accepted",17,0,100
+"nadeau_2020_inside_03","NADEAU",2020,"Inside","Accepted",17,0,100
+"nadeau_2020_inside_04","NADEAU",2020,"Inside","Accepted",10,0,100
+"nadeau_2020_inside_05","NADEAU",2020,"Inside","In progress",,,
+"nadeau_2020_inside_06","NADEAU",2020,"Inside","Accepted",10,0,100
+"nadeau_2020_inside_07","NADEAU",2020,"Inside","Accepted",13,2,84.6
+"nadeau_2020_inside_08","NADEAU",2020,"Inside","Accepted",23,0,100
+"nadeau_2020_inside_09","NADEAU",2020,"Inside","Accepted",14,0,100
+"nadeau_2020_inside_10","NADEAU",2020,"Inside","Team review",,,
+"nadeau_2020_inside_11","NADEAU",2020,"Inside","Team review",,,
+"nadeau_2020_inside_12","NADEAU",2020,"Inside","Accepted",27,0,100
+"nadeau_2020_inside_13","NADEAU",2020,"Inside","Accepted",24,4,83.3
+"nadeau_2020_inside_14","NADEAU",2020,"Inside","Accepted",13,0,100
+"nadeau_2020_inside_15","NADEAU",2020,"Inside","Team review",,,
+"nadeau_2020_inside_16","NADEAU",2020,"Inside","Accepted",18,1,94.4
+"nadeau_2020_inside_17","NADEAU",2020,"Inside","Accepted",30,30,0
+"nadeau_2020_outside_01","NADEAU",2020,"Outside","In progress",,,
+"nadeau_2020_outside_02","NADEAU",2020,"Outside","Accepted",12,10,
+"nadeau_2020_outside_03","NADEAU",2020,"Outside","Accepted",6,2,
+"nadeau_2020_outside_04","NADEAU",2020,"Outside","Team review",,,
+"pond_2021_inside_01","POND",2021,"Inside","In progress",,,
+"pond_2021_inside_02","POND",2021,"Inside","Accepted",14,3,78.6
+"pond_2021_inside_03","POND",2021,"Inside","Accepted",23,0,100
+"pond_2021_inside_04","POND",2021,"Inside","Accepted",14,2,85.7
+"pond_2021_inside_05","POND",2021,"Inside","Accepted",19,4,78.9
+"pond_2021_inside_06","POND",2021,"Inside","In progress",,,
+"pond_2021_inside_07","POND",2021,"Inside","Accepted",11,0,100
+"pond_2021_inside_08","POND",2021,"Inside","Accepted",14,1,92.9
+"pond_2021_inside_09","POND",2021,"Inside","Accepted",3,0,100
+"pond_2021_inside_10","POND",2021,"Inside","Accepted",17,0,100
+"pond_2021_inside_11","POND",2021,"Inside","Accepted",12,1,91.7
+"pond_2021_inside_12","POND",2021,"Inside","Accepted",9,0,100
+"pond_2021_inside_13","POND",2021,"Inside","Team review",,,
+"pond_2021_inside_14","POND",2021,"Inside","Accepted",12,3,75
+"pond_2021_inside_15","POND",2021,"Inside","Accepted",12,0,100
+"pond_2021_outside_01","POND",2021,"Outside","In progress",,,
+"pond_2021_outside_02","POND",2021,"Outside","Accepted",20,20,
+"pond_2021_outside_03","POND",2021,"Outside","Accepted",23,22,
+"pond_2021_outside_04","POND",2021,"Outside","Accepted",5,5,
+"pond_2021_outside_05","POND",2021,"Outside","Team review",,,
+"quail_2012_inside_01","QUAIL",2012,"Inside","In progress",,,
+"quail_2012_inside_02","QUAIL",2012,"Inside","Accepted",6,0,100
+"quail_2012_inside_03","QUAIL",2012,"Inside","In progress",,,
+"quail_2012_inside_04","QUAIL",2012,"Inside","Accepted",12,0,100
+"quail_2012_inside_05","QUAIL",2012,"Inside","Accepted",18,0,100
+"quail_2012_inside_06","QUAIL",2012,"Inside","Incomplete",,,
+"quail_2012_inside_07","QUAIL",2012,"Inside","Accepted",16,0,100
+"quail_2012_inside_08","QUAIL",2012,"Inside","Accepted",9,0,100
+"quail_2012_inside_09","QUAIL",2012,"Inside","Accepted",4,0,100
+"quail_2012_inside_10","QUAIL",2012,"Inside","Accepted",11,0,100
+"quail_2012_inside_11","QUAIL",2012,"Inside","Accepted",2,1,50
+"quail_2012_inside_12","QUAIL",2012,"Inside","Team review",,,
+"quail_2012_outside_01","QUAIL",2012,"Outside","In progress",,,
+"quail_2012_outside_02","QUAIL",2012,"Outside","Accepted",9,9,
+"sheep_2022_inside_01","SHEEP",2022,"Inside","In progress",,,
+"sheep_2022_inside_02","SHEEP",2022,"Inside","Accepted",5,0,100
+"sheep_2022_inside_03","SHEEP",2022,"Inside","Accepted",25,0,100
+"sheep_2022_inside_04","SHEEP",2022,"Inside","Accepted",16,0,100
+"star_2019_inside_01","STAR",2019,"Inside","In progress",,,
+"star_2019_inside_02","STAR",2019,"Inside","Team review",,,
+"star_2019_inside_03","STAR",2019,"Inside","Accepted",17,6,64.7
+"star_2019_inside_04","STAR",2019,"Inside","Accepted",13,0,100
+"star_2019_inside_05","STAR",2019,"Inside","Accepted",23,0,100
+"star_2019_inside_06","STAR",2019,"Inside","In progress",,,
+"star_2019_inside_07","STAR",2019,"Inside","Team review",,,
+"star_2019_inside_08","STAR",2019,"Inside","Accepted",15,1,93.3
+"star_2019_inside_09","STAR",2019,"Inside","Accepted",22,5,77.3
+"star_2019_inside_10","STAR",2019,"Inside","Team review",,,
+"star_2019_inside_11","STAR",2019,"Inside","Accepted",26,3,88.5
+"star_2019_inside_12","STAR",2019,"Inside","Accepted",18,0,100
+"star_2019_inside_13","STAR",2019,"Inside","Accepted",15,3,80
+"star_2019_inside_14","STAR",2019,"Inside","Team review",,,
+"star_2019_inside_15","STAR",2019,"Inside","Team review",,,
+"star_2019_outside_01","STAR",2019,"Outside","In progress",,,
+"star_2019_outside_02","STAR",2019,"Outside","Team review",,,
+"star_2019_outside_03","STAR",2019,"Outside","Accepted",24,24,
+"star_2019_outside_04","STAR",2019,"Outside","Accepted",25,25,
+"star_2019_outside_05","STAR",2019,"Outside","Accepted",23,23,
+"york_2023_inside_01","YORK",2023,"Inside","In progress",,,
+"york_2023_inside_02","YORK",2023,"Inside","In progress",,,
+"york_2023_inside_03","YORK",2023,"Inside","In progress",,,
+"york_2023_inside_04","YORK",2023,"Inside","In progress",,,
+"york_2023_inside_05","YORK",2023,"Inside","In progress",,,
+"york_2023_inside_06","YORK",2023,"Inside","In progress",,,
+"york_2023_inside_07","YORK",2023,"Inside","In progress",,,
+"york_2023_inside_08","YORK",2023,"Inside","In progress",,,
+"york_2023_inside_09","YORK",2023,"Inside","In progress",,,
+"york_2023_inside_10","YORK",2023,"Inside","In progress",,,
+"york_2023_inside_11","YORK",2023,"Inside","In progress",,,
+"york_2023_inside_12","YORK",2023,"Inside","In progress",,,
+"york_2023_inside_13","YORK",2023,"Inside","In progress",,,
+"york_2023_inside_14","YORK",2023,"Inside","In progress",,,
+"york_2023_inside_15","YORK",2023,"Inside","In progress",,,
+"york_2023_outside_01","YORK",2023,"Outside","In progress",,,
+"york_2023_outside_02","YORK",2023,"Outside","In progress",,,
+"york_2023_outside_03","YORK",2023,"Outside","In progress",,,
+"york_2023_outside_04","YORK",2023,"Outside","In progress",,,
+"york_2023_outside_05","YORK",2023,"Outside","In progress",,,
