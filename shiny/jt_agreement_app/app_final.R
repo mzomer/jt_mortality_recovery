@@ -974,7 +974,7 @@ ui <- page_navbar(
       helpText("Grey: severity of every pixel inside the fire perimeter (including",
                "areas without Joshua trees). Dots: the",
                "fire's Inside plots, filled once Accepted. On the right: the",
-               "share of the fire burned hotter than its hottest plot. Uses the",
+               "share of the fire with higher severity than its highest-severity plot. Uses the",
                "Severity and Sensor chosen above."),
       girafeOutput("sev_coverage", width = "100%", height = NULL)
     )
