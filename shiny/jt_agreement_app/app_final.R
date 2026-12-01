@@ -1487,6 +1487,7 @@ server <- function(input, output, session) {
   # of the agreeing observers
   SEV_STATUS <- "Accepted"
   SEV_LOCATION <- "Inside"
+  SEV_BREAKS <- seq(-1, 2, by = 0.1)   # same 0.1 axis steps for RBR and dNBR
   severity <- reactiveFileReader(60000, session, SEVERITY_PATH, read_severity)
 
   # Spread of the observers' own values per plot (counted, not unsuitable):
@@ -1519,7 +1520,15 @@ server <- function(input, output, session) {
     validate(need(!is.null(sev), paste("Severity file not found:", SEVERITY_PATH)))
     yvar <- c(mortality = "cons_mortality", post = "cons_post", pre = "cons_pre")[[input$sev_y]]
     spread <- filter(observer_spread(), var == input$sev_y) %>% select(-var)
-    unit <- if (input$sev_y == "mortality") "%" else ""
+    # Each observer's own counts (same observer order for pre and post);
+    # "x" = marked the plot unsuitable
+    obs_counts <- reads() %>%
+      filter(completed) %>%
+      arrange(id, observer) %>%
+      group_by(id) %>%
+      summarise(obs_pre = paste(ifelse(unsuitable, "x", fmt_count(jt_pre_fire)), collapse = " / "),
+                obs_post = paste(ifelse(unsuitable, "x", fmt_count(jt_post_fire)), collapse = " / "),
+                .groups = "drop")
     status() %>%
       filter(plot_location %in% SEV_LOCATION,
              as.character(status) %in% SEV_STATUS) %>%
@@ -1529,17 +1538,17 @@ server <- function(input, output, session) {
       mutate(x = .data[[input$sev_metric]]) %>%
       filter(!is.na(x)) %>%
       left_join(spread, by = "id") %>%
+      left_join(obs_counts, by = "id") %>%
       mutate(point = paste(plot_location, status),
              ymin = min, ymax = max,
-             tooltip = sprintf(paste0("%s\n%s, %s\n%s %.3f\npre %s, post %s, mortality %s",
-                                      "\nagreeing observers (%s): %s\nmean %s%s ± %s (SD)"),
+             tooltip = sprintf(paste0("%s\n%s, %s\n%s %.3f",
+                                      "\nobservers: pre %s, post %s",
+                                      "\nfinal: pre %s, post %s -> mortality %s"),
                                id, plot_location, status, toupper(input$sev_metric), x,
+                               coalesce(obs_pre, "–"), coalesce(obs_post, "–"),
                                fmt_count(cons_pre), fmt_count(cons_post),
                                ifelse(is.na(cons_mortality), "–",
-                                      paste0(round(cons_mortality), "%")),
-                               coalesce(as.character(n), "0"), coalesce(values, "–"),
-                               round(mean, 1), unit,
-                               ifelse(is.na(sd), "–", round(sd, 1))))
+                                      paste0(round(cons_mortality), "%"))))
   })
 
   # Fires with plots to show but no values from the chosen sensor (e.g. no
@@ -1613,7 +1622,7 @@ server <- function(input, output, session) {
       scale_fill_manual(values = c(`TRUE` = "#A3452F", `FALSE` = "white"),
                         labels = c(`TRUE` = "Accepted", `FALSE` = "Not yet Accepted"),
                         name = NULL) +
-      scale_x_continuous(expand = expansion(mult = c(0.02, 0.12))) +
+      scale_x_continuous(breaks = SEV_BREAKS, expand = expansion(mult = c(0.02, 0.12))) +
       coord_cartesian(clip = "off") +
       labs(x = paste0(toupper(metric), " (", input$sev_sensor, ")"), y = NULL) +
       theme_bw(base_size = 11) +
@@ -1644,6 +1653,7 @@ server <- function(input, output, session) {
                                  data_id = id),
                              size = 2.8, color = "black", alpha = 0.85) +
       # Circle/triangle = Inside Accepted/Resolved; square/diamond = Outside
+      scale_x_continuous(breaks = SEV_BREAKS) +
       scale_shape_manual(values = c("Inside Accepted" = 21, "Inside Resolved" = 24,
                                     "Outside Accepted" = 22, "Outside Resolved" = 23)) +
       scico::scale_fill_scico_d(palette = "batlow") +
