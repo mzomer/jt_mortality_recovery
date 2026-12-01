@@ -946,28 +946,31 @@ ui <- page_navbar(
     "Severity",
     card(
       card_header("Final counts vs. fire severity (progress)"),
-      helpText("One point per Accepted Inside plot, against the satellite burn",
-               "severity at that plot. Grey bars run from the lowest to the",
-               "highest value among the observers who agree: all 3 if all agree,",
-               "otherwise the 2 in the closest agreeing pair (the outlier left",
-               "out). For mortality, each observer's own (pre - post) / pre is",
-               "used. No bar = those observers gave the same value, or only one",
-               "agreed on both pre and post. Hover over a point for the plot.",
-               "For post-fire counts,",
-               "the black curve is a Poisson fit with its 95% band (all fires",
-               "together; not drawn per fire)."),
-      div(class = "d-flex flex-wrap gap-4",
+      # tight spacing so the controls and the plot fit on one screen
+      card_body(gap = "0.3rem",
+      tags$style(".sev-controls .shiny-input-container { margin-bottom: 0; }"),
+      uiOutput("sev_n"),
+      helpText(class = "mb-1",
+               "Each point is one Accepted Inside plot, against the burn severity",
+               "at that plot. Grey bars: for pre- and post-fire counts, the range",
+               "of the observers who agree (all three, or the closest pair if one",
+               "is an outlier and was excluded). For mortality, using the range of",
+               "those agreed counts, bars show the lowest (fewest trees before,",
+               "most after) to the highest (most trees before, fewest after).",
+               "Hover over a point for its counts."),
+      div(class = "d-flex flex-wrap gap-4 sev-controls",
           radioButtons("sev_metric", "Severity", inline = TRUE,
                        choices = c("RBR" = "rbr", "dNBR" = "dnbr")),
           radioButtons("sev_sensor", "Sensor", inline = TRUE,
-                       choices = c("Sentinel-2", "Landsat")),
-          radioButtons("sev_y", "Plot against", inline = TRUE,
+                       choices = c("Landsat", "Sentinel-2")),
+          radioButtons("sev_y", "Y-axis", inline = TRUE,
                        choices = c("Mortality %" = "mortality",
                                    "Post-fire count" = "post",
                                    "Pre-fire count" = "pre")),
           checkboxInput("sev_by_fire", "One panel per fire", value = FALSE)),
       uiOutput("sev_note"),
-      girafeOutput("sev_plot", width = "100%", height = NULL)
+      div(class = "mt-3", girafeOutput("sev_plot", width = "100%", height = NULL))
+      )
     ),
     card(
       card_header("Do the plots cover each fire's range of severity?"),
@@ -1490,29 +1493,39 @@ server <- function(input, output, session) {
   SEV_BREAKS <- seq(-1, 2, by = 0.1)   # same 0.1 axis steps for RBR and dNBR
   severity <- reactiveFileReader(60000, session, SEVERITY_PATH, read_severity)
 
-  # Spread of the observers' own values per plot (counted, not unsuitable):
-  # each observer's pre, post and mortality, leaving out the outlier (the
-  # count outside the closest agreeing pair). For mortality an observer is
-  # left out if they were the outlier on pre or post.
+  # Spread among the observers who agree, per plot (counted, not unsuitable;
+  # the outlier outside the closest agreeing pair left out, separately for
+  # pre and post, as when the final counts are chosen).
+  # Mortality range from those agreeing counts: lowest = smallest agreeing
+  # pre with largest agreeing post, highest = largest pre with smallest
+  # post. The final mortality (from the final pre and post) always lies in it.
   observer_spread <- reactive({
     is_out <- function(obs, lst) {
       mapply(function(o, l) o %in% strsplit(l, ";", fixed = TRUE)[[1]],
              obs, coalesce(lst, ""), USE.NAMES = FALSE)
     }
-    reads() %>%
+    agreeing <- reads() %>%
       filter(completed, !unsuitable) %>%
       left_join(select(status(), id, out_pre, out_post), by = "id") %>%
-      mutate(pre_out = is_out(observer, out_pre), post_out = is_out(observer, out_post)) %>%
-      transmute(id, observer,
-                pre = if_else(pre_out, NA_real_, jt_pre_fire),
-                post = if_else(post_out, NA_real_, jt_post_fire),
-                mortality = if_else(pre_out | post_out, NA_real_, mortality)) %>%
-      tidyr::pivot_longer(c(pre, post, mortality), names_to = "var", values_to = "v") %>%
+      transmute(id,
+                pre = if_else(is_out(observer, out_pre), NA_real_, jt_pre_fire),
+                post = if_else(is_out(observer, out_post), NA_real_, jt_post_fire))
+    counts <- agreeing %>%
+      tidyr::pivot_longer(c(pre, post), names_to = "var", values_to = "v") %>%
       filter(!is.na(v)) %>%
       group_by(id, var) %>%
-      summarise(n = n(), mean = mean(v), sd = if (n() > 1) sd(v) else NA_real_,
-                min = min(v), max = max(v),
-                values = paste(round(v), collapse = " / "), .groups = "drop")
+      summarise(min = min(v), max = max(v), .groups = "drop")
+    mortality <- agreeing %>%
+      group_by(id) %>%
+      summarise(pre_lo = suppressWarnings(min(pre, na.rm = TRUE)),
+                pre_hi = suppressWarnings(max(pre, na.rm = TRUE)),
+                post_lo = suppressWarnings(min(post, na.rm = TRUE)),
+                post_hi = suppressWarnings(max(post, na.rm = TRUE)), .groups = "drop") %>%
+      filter(is.finite(pre_lo), is.finite(post_lo), pre_lo > 0) %>%
+      transmute(id, var = "mortality",
+                min = 100 * (pre_lo - post_hi) / pre_lo,
+                max = 100 * (pre_hi - post_lo) / pre_hi)
+    bind_rows(counts, mortality)
   })
 
   sev_data <- reactive({
@@ -1553,6 +1566,18 @@ server <- function(input, output, session) {
 
   # Fires with plots to show but no values from the chosen sensor (e.g. no
   # Sentinel-2 before 2015, so quail_2012 only has Landsat)
+  # How many Accepted Inside plots there are (whatever the sensor; plots
+  # without a value for the chosen sensor are listed in sev_note)
+  output$sev_n <- renderUI({
+    inside <- filter(status(), plot_location %in% SEV_LOCATION)
+    acc <- filter(inside, as.character(status) %in% SEV_STATUS)
+    tags$p(class = "mb-0",
+           tags$strong(sprintf("n = %d Inside plots Accepted from %d fires", nrow(acc),
+                               n_distinct(acc$fire_name))),
+           sprintf("(out of %d plots total, %d fires total)", nrow(inside),
+                   n_distinct(inside$fire_name)))
+  })
+
   output$sev_note <- renderUI({
     sev <- severity()
     req(sev)
@@ -1562,7 +1587,7 @@ server <- function(input, output, session) {
       filter(!id %in% sev$id[sev$sensor == input$sev_sensor]) %>%
       count(fire_name)
     if (nrow(missing) == 0) return(NULL)
-    helpText(tags$em(sprintf("Not shown (no %s values): %s.", input$sev_sensor,
+    helpText(class = "mb-0", tags$em(sprintf("Not shown (no %s values): %s.", input$sev_sensor,
                              paste0(str_to_title(missing$fire_name), " (", missing$n,
                                     " plot", ifelse(missing$n == 1, "", "s"), ")",
                                     collapse = ", "))))
@@ -1647,8 +1672,9 @@ server <- function(input, output, session) {
     y_lab <- c(mortality = "Mortality (%)", post = "Post-fire Joshua trees",
                pre = "Pre-fire Joshua trees")[[input$sev_y]]
     p <- ggplot(d, aes(x = x, y = y)) +
-      geom_errorbar(aes(ymin = ymin, ymax = ymax), width = 0, color = "#8f8d86",
-                    linewidth = 0.4, na.rm = TRUE) +
+      # same data_id as the point, so hovering a point highlights its bar too
+      geom_errorbar_interactive(aes(ymin = ymin, ymax = ymax, data_id = id, tooltip = tooltip),
+                                width = 0, color = "#8f8d86", linewidth = 0.4, na.rm = TRUE) +
       geom_point_interactive(aes(fill = fire_name, shape = point, tooltip = tooltip,
                                  data_id = id),
                              size = 2.8, color = "black", alpha = 0.85) +
@@ -1664,14 +1690,10 @@ server <- function(input, output, session) {
       theme_bw(base_size = 11) +
       theme(panel.grid.minor = element_blank(),
             strip.background = element_rect(fill = "#F1F0EC", color = NA))
-    # Post-fire counts only: a Poisson fit (counts can't go below 0, and it
-    # bends toward 0 at high severity) with its 95% band
-    if (input$sev_y == "post" && !isTRUE(input$sev_by_fire)) {
-      p <- p + geom_smooth(method = "glm", method.args = list(family = poisson),
-                           formula = y ~ x, color = "#1F2622", linewidth = 0.6,
-                           fill = "#DDDAD2", alpha = 0.5)
-      # draw it under the points
-      p$layers <- c(p$layers[length(p$layers)], p$layers[-length(p$layers)])
+    # Mortality axis: from the lowest point (or 0) to 100%; bars reaching
+    # further are cut at the edge rather than stretching the axis
+    if (input$sev_y == "mortality") {
+      p <- p + coord_cartesian(ylim = c(min(0, d$y, na.rm = TRUE), 100))
     }
     # The plot fills the card's width; height = width x height/width_svg,
     # so a wide, short shape keeps it on screen with the controls
@@ -1687,7 +1709,8 @@ server <- function(input, output, session) {
       height <- 0.8 + 1.7 * ceiling(n_distinct(d$fire_name) / 4)
     }
     girafe(ggobj = p, width_svg = width, height_svg = height,
-           options = list(opts_hover(css = "stroke-width:2px;"),
+           options = list(opts_hover(css = girafe_css(css = "stroke-width:2px;",
+                                                     line = "stroke:#1F2622;stroke-width:2.5px;")),
                           opts_hover_inv(css = "opacity:0.35;"),
                           opts_tooltip(css = paste("background:#1F2622;color:#fff;",
                                                    "padding:4px 8px;border-radius:4px;",
