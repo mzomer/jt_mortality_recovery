@@ -794,6 +794,9 @@ counts_figure <- function(d, markers = NULL) {
     geom_point(data = filter(markers, marker == 4), aes(x = x, y = y),
                shape = 4, size = 2, stroke = 0.9, color = "black", inherit.aes = FALSE) +
     scale_shape_manual(values = shapes) +
+    # keep CE # order in every panel (otherwise plots only drawn by a later
+    # layer, e.g. not counted yet in this period, end up on the right)
+    scale_x_discrete(limits = function(x) intersect(levels(d$x), x)) +
     scico::scale_fill_scico_d(palette = "batlow", begin = 0.2, end = 0.8) +
     expand_limits(y = c(0, 1)) +
     scale_y_continuous(expand = expansion(mult = c(0.05, 0.15))) +
@@ -1491,6 +1494,9 @@ server <- function(input, output, session) {
   SEV_STATUS <- "Accepted"
   SEV_LOCATION <- "Inside"
   SEV_BREAKS <- seq(-1, 2, by = 0.1)   # same 0.1 axis steps for RBR and dNBR
+  # Same svg width as the counts-by-fire plot, so text and points are the
+  # same size on screen (girafe scales the svg to the card width)
+  SEV_WIDTH <- 11
   severity <- reactiveFileReader(60000, session, SEVERITY_PATH, read_severity)
 
   # Spread among the observers who agree, per plot (counted, not unsuitable;
@@ -1653,7 +1659,7 @@ server <- function(input, output, session) {
       theme_bw(base_size = 11) +
       theme(panel.grid.minor = element_blank(), legend.position = "top")
     # weighted violins warn that quantiles aren't implemented; none are drawn
-    suppressWarnings(girafe(ggobj = p, width_svg = 12, height_svg = 1 + 0.36 * length(lv),
+    suppressWarnings(girafe(ggobj = p, width_svg = SEV_WIDTH, height_svg = 0.92 + 0.33 * length(lv),
            options = list(opts_hover(css = "stroke-width:2px;"),
                           opts_tooltip(css = paste("background:#1F2622;color:#fff;",
                                                    "padding:4px 8px;border-radius:4px;",
@@ -1697,16 +1703,15 @@ server <- function(input, output, session) {
     }
     # The plot fills the card's width; height = width x height/width_svg,
     # so a wide, short shape keeps it on screen with the controls
-    width <- 10
-    height <- 4
+    width <- SEV_WIDTH
+    height <- 4.4
     if (isTRUE(input$sev_by_fire)) {
       # Same axes in every panel so fires can be compared; no legend needed
       # since each panel is one fire
       p <- p + facet_wrap(vars(fire_name), ncol = 4) +
         guides(fill = "none")
       # 4 short, wide panels per row so the whole grid fits on screen
-      width <- 12
-      height <- 0.8 + 1.7 * ceiling(n_distinct(d$fire_name) / 4)
+      height <- 0.73 + 1.56 * ceiling(n_distinct(d$fire_name) / 4)
     }
     girafe(ggobj = p, width_svg = width, height_svg = height,
            options = list(opts_hover(css = girafe_css(css = "stroke-width:2px;",
