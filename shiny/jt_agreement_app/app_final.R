@@ -737,6 +737,7 @@ expandable_datatable <- function(d, details, filter = "none",
 # are on top), pre- and post-fire side by side; x = CE #. Every plot x
 # observer gets a point: filled = that observer's count, unfilled at 0 = not
 # counted yet (or marked unsuitable). Hover for plot, observer and value.
+# One y axis for all panels; x (CE #) is free.
 # markers: one row per plot x period where the counts are within the tree
 # tolerance ("+") or the % tolerance ("x"), drawn at the top of the panel;
 # both together overlap into a star.
@@ -758,7 +759,7 @@ counts_figure <- function(d, markers = NULL) {
              x = factor(x_label, levels = levels(d$x)))
   }
   ggplot(d, aes(x = x, y = value)) +
-    facet_wrap(vars(fire_name, period), ncol = 2, scales = "free",
+    facet_wrap(vars(fire_name, period), ncol = 2, scales = "free_x",
                labeller = labeller(.multi_line = FALSE)) +
     geom_line(data = counted, aes(group = id), color = "#8f8d86", linewidth = 0.4) +
     geom_point_interactive(data = filter(d, !counted),
@@ -1350,13 +1351,10 @@ server <- function(input, output, session) {
       summarise(n = n(), hi = max(value), lo = min(value), .groups = "drop") %>%
       filter(n >= 2) %>%
       mutate(delta = hi - lo, avg = (hi + lo) / 2)
-    tops <- d %>%
-      group_by(fire_name, period) %>%
-      summarise(top = max(value, 1), .groups = "drop")
+    top <- max(d$value, 1)
     within <- function(ok, marker) {
       spread %>%
         filter(ok) %>%
-        left_join(tops, by = c("fire_name", "period")) %>%
         transmute(fire_name, period, id, x_label, marker, y = top * 1.15)
     }
     bind_rows(
